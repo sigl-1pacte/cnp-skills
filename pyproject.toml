@@ -1,0 +1,18 @@
+# Tooling of the repository (the validator and its tests); the skills themselves need no Python. Run with uv.
+[project]
+name = "cnp-skills"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pyyaml>=6.0.2"]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.uv]
+package = false
+# No release younger than two weeks, as in the cnp repository: move the date forward on purpose, then run `uv lock`.
+exclude-newer = "2026-11-06T00:00:00Z"
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
+testpaths = ["tests"]

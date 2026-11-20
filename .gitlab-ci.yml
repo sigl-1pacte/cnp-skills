@@ -1,0 +1,22 @@
+# CI of cnp_skills: every skill is checked against the Agent Skills specification and the repository's rules.
+# Same uv image as the cnp repository, through the school's mirror (the shared runners refuse the GitHub registry).
+
+stages: [test]
+
+default:
+  image: reg.undercloud.cri.epita.fr/docker/astral/uv:0.9.30-python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+
+variables:
+  UV_CACHE_DIR: .uv-cache
+
+cache:
+  key:
+    files: [uv.lock]
+  paths: [.uv-cache]
+
+validate:
+  stage: test
+  script:
+    - uv sync --locked
+    - uv run scripts/validate.py
+    - uv run pytest

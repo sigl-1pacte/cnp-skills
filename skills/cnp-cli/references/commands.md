@@ -28,6 +28,7 @@ $ cnp [OPTIONS] COMMAND [ARGS]...
 * `environment`: The environments of a project and their...
 * `secret`: The secrets of an environment: names and...
 * `database`: The databases of a project: list, show,...
+* `auth`: The sign-in of a project's applications:...
 * `operation`: Follow the long actions of the platform.
 * `audit`: Who did what in a team or a project.
 * `token`: Personal access tokens (use one with...
@@ -479,6 +480,7 @@ $ cnp project create [OPTIONS] {project}
 * `--type <web|private|worker>`: Type of the first service: web, private or worker.
 * `--with-database`: Use the template's variant with a database.
 * `--database <str>`: Name of the first service's database (default: the service's name).
+* `--with-sign-in`: Declare a sign-in client for the first service, a web service, and its variables.
 * `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
 * `--no-wait`: Return once the action is accepted.
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
@@ -1085,6 +1087,248 @@ $ cnp database migration new [OPTIONS] {database} {label}
 
 * `--help`: Show this message and exit.
 
+## `cnp auth`
+
+The sign-in of a project's applications: realms, and their users.
+
+**Usage**:
+
+```console
+$ cnp auth [OPTIONS] COMMAND [ARGS]...
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+**Commands**:
+
+* `list`: List the realms of a project, one per...
+* `show`: Show the realm of an environment: its...
+* `users`: The users of an application, found by e-mail.
+
+### `cnp auth list`
+
+List the realms of a project, one per environment.
+
+**Usage**:
+
+```console
+$ cnp auth list [OPTIONS] {project}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+
+**Options**:
+
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+### `cnp auth show`
+
+Show the realm of an environment: its issuer, its clients and what it costs this month.
+
+**Usage**:
+
+```console
+$ cnp auth show [OPTIONS] {project}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+### `cnp auth users`
+
+The users of an application, found by e-mail.
+
+**Usage**:
+
+```console
+$ cnp auth users [OPTIONS] COMMAND [ARGS]...
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+**Commands**:
+
+* `list`: List the users of an application.
+* `show`: Show a user.
+* `create`: Create a user.
+* `reset-password`: Give a user a new temporary password.
+* `disable`: Disable a user: they can no longer sign in.
+* `enable`: Enable a user again.
+* `delete`: Delete a user, for good.
+
+#### `cnp auth users list`
+
+List the users of an application.
+
+**Usage**:
+
+```console
+$ cnp auth users list [OPTIONS] {project}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--search <str>`: Only the users whose e-mail or name contains this.
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+#### `cnp auth users show`
+
+Show a user.
+
+**Usage**:
+
+```console
+$ cnp auth users show [OPTIONS] {project} {email}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `email`: E-mail of the user.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+#### `cnp auth users create`
+
+Create a user. The temporary password is printed once, on stdout.
+
+**Usage**:
+
+```console
+$ cnp auth users create [OPTIONS] {project} {email}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `email`: E-mail of the user.  [required]
+
+**Options**:
+
+* `--first-name <str>`: First name.  [required]
+* `--last-name <str>`: Last name.  [required]
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+#### `cnp auth users reset-password`
+
+Give a user a new temporary password. It is printed once, on stdout.
+
+**Usage**:
+
+```console
+$ cnp auth users reset-password [OPTIONS] {project} {email}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `email`: E-mail of the user.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+#### `cnp auth users disable`
+
+Disable a user: they can no longer sign in.
+
+**Usage**:
+
+```console
+$ cnp auth users disable [OPTIONS] {project} {email}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `email`: E-mail of the user.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+#### `cnp auth users enable`
+
+Enable a user again.
+
+**Usage**:
+
+```console
+$ cnp auth users enable [OPTIONS] {project} {email}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `email`: E-mail of the user.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+#### `cnp auth users delete`
+
+Delete a user, for good.
+
+**Usage**:
+
+```console
+$ cnp auth users delete [OPTIONS] {project} {email}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `email`: E-mail of the user.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--yes`: Confirm without typing the user's e-mail.
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
 ## `cnp operation`
 
 Follow the long actions of the platform.
@@ -1385,6 +1629,7 @@ $ cnp service add [OPTIONS] {project} {service}
 * `--type <web|private|worker>`: web, private or worker.  [required]
 * `--with-database`: Use the template's variant with a database.
 * `--database <str>`: Name of the database (default: the service's name); needs --with-database.
+* `--with-sign-in`: Declare a sign-in client for the service, a web service, and its variables.
 * `--merge`: Merge the merge request once its pipeline passes.
 * `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
 * `--no-wait`: Return once the action is accepted.
@@ -1837,7 +2082,7 @@ $ cnp admin team [OPTIONS] COMMAND [ARGS]...
 
 **Commands**:
 
-* `list`: List every team with its packages and...
+* `list`: List every team with its packages, their...
 * `show`: Show a team, with the same section...
 * `create`: Create a team, then follow its operation.
 * `delete`: Delete a team (restorable for a while),...
@@ -1847,7 +2092,8 @@ $ cnp admin team [OPTIONS] COMMAND [ARGS]...
 
 #### `cnp admin team list`
 
-List every team with its packages and monthly price, and the total of the platform.
+List every team with its packages, their monthly price and its charge of the month, then what the whole
+platform charges this month and how.
 
 **Usage**:
 

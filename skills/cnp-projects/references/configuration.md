@@ -14,6 +14,13 @@ The file `cnp-config.yaml` at the root of a project's repository declares its se
 | `databases.<name>.resources.cpu` | string | no | The CPU requested, in millicores: a number and `m`, such as `100m`. |
 | `databases.<name>.resources.memory` | string | no | The memory requested, which is also its limit: a number and `Mi` or `Gi`, such as `256Mi`. |
 | `databases.<name>.backups` | boolean | no | Whether the database is backed up. |
+| `auth` | mapping | no | Sign-in for the project's own users: whether people may register, and the OIDC clients its web services use. Absent, the project has no sign-in. |
+| `auth.registration` | boolean | no | Whether a person may create an account of their own on the sign-in page. |
+| `auth.clients` | mapping | yes | The OIDC clients of the project, by name, one to five. A service reads a client through a variable. Keys: lowercase letters, digits and dashes, starting with a letter, at most 40 characters. |
+| `auth.clients.<name>` | mapping | yes | One OIDC client of the project, named by its key. |
+| `auth.clients.<name>.services` | list of strings | yes | The web services of the project that sign their users in through this client. |
+| `auth.clients.<name>.redirect` | string | yes | The path of the service's site where the sign-in returns, starting with `/`. |
+| `auth.clients.<name>.logout` | string | no | The path of the service's site where a signed-out user lands, starting with `/`; none by default. |
 | `services` | mapping | no | The services of the project, by name; a project may have none. Keys: lowercase letters, digits and dashes, starting with a letter, at most 40 characters. |
 | `services.<name>` | mapping | yes | One service, named by its key: the folder `services/<name>`. |
 | `services.<name>.type` | string | yes | The type of the service: web (public), private (inside the cluster) or worker (no port). |
@@ -29,9 +36,11 @@ The file `cnp-config.yaml` at the root of a project's repository declares its se
 | `services.<name>.resources.cpu` | string | no | The CPU requested, in millicores: a number and `m`, such as `100m`. |
 | `services.<name>.resources.memory` | string | no | The memory requested, which is also its limit: a number and `Mi` or `Gi`, such as `256Mi`. |
 | `services.<name>.variables` | mapping | no | The variables of the service's environment, by name. Names: uppercase letters, digits and underscores, starting with a letter, at most 64 characters; not PORT, not starting with CNP_. A value is plain text, in the repository: never a secret; or a property of a database of the project, as `{database: <name>, property: url}`. |
-| `services.<name>.variables.<NAME>` | string or mapping | yes | One variable, named by its key; its value is plain text put into the environment, or a property of a database. |
+| `services.<name>.variables.<NAME>` | string or mapping | yes | One variable, named by its key; its value is plain text put into the environment, or a property of a database or of an auth client. |
 | `services.<name>.variables.<NAME>.database` | string | yes | The name of the database, a key of `databases`. |
 | `services.<name>.variables.<NAME>.property` | string | yes | The property of the database put into the variable: url, host, port, name, user or password. |
+| `services.<name>.variables.<NAME>.auth` | string | yes | The name of the client, a key of `auth.clients`. |
+| `services.<name>.variables.<NAME>.property` | string | yes | The property of the client put into the variable: issuer, client-id, client-secret or redirect-uri. |
 | `services.<name>.secrets` | list of strings | no | The names of the project's secrets the service reads, with the rule of variable names. Two services that list a name get the same value. |
 | `environments` | mapping | no | The settings of each environment. Only staging and prod exist; prod exists whether or not it is listed, and declaring staging adds it: a release then goes to staging first and reaches prod by promotion. |
 | `environments.staging` | mapping | no | Optional: declares `staging`. Without it, the project has `prod` only. |
@@ -56,6 +65,13 @@ databases:
   main:
     storage: 5Gi
     backups: true
+auth:
+  registration: true
+  clients:
+    app-auth:
+      services: [api]
+      redirect: /callback
+      logout: /
 services:
   api:
     type: web
@@ -66,6 +82,10 @@ services:
     variables:
       LOG_LEVEL: info
       DATABASE_URL: {database: main, property: url}
+      OIDC_ISSUER: {auth: app-auth, property: issuer}
+      OIDC_CLIENT_ID: {auth: app-auth, property: client-id}
+      OIDC_CLIENT_SECRET: {auth: app-auth, property: client-secret}
+      OIDC_REDIRECT_URI: {auth: app-auth, property: redirect-uri}
     secrets: [STRIPE_KEY]
   mailer:
     type: worker

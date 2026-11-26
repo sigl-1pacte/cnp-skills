@@ -28,16 +28,19 @@ Every command accepts `--output json` (`-o json`): stdout then holds JSON only, 
 | To know | Run |
 |---|---|
 | Who the user is, their teams, roles, projects and levels | `cnp whoami` |
-| The teams; one team with its packages, charge and use | `cnp team list`, `cnp team show [<team>]` |
+| The teams; one team with its packages, charge (sign-in and observability by use) and use | `cnp team list`, `cnp team show [<team>]` |
 | A team at a glance: packages, use, projects, operations under way | `cnp team overview` |
-| The projects of a team; one project with its environments | `cnp project list`, `cnp project show <project>` |
+| The projects of a team, with their cloud; one project with its cloud and environments | `cnp project list`, `cnp project show <project>` |
+| One service as an environment runs it: type, replicas, high availability | `cnp service show <project> <service> [--env staging]` |
 | The configuration in force; the links to the project's tools | `cnp project config <project> [--env prod]`, `cnp project links <project>` |
 | The releases; one release with its services and changelog | `cnp release list <project>`, `cnp release show <project> <version>` |
 | The environments; one with its deployments | `cnp environment list <project>`, `cnp environment show <project> [prod\|staging]` |
 | The operations; one with its steps | `cnp operation list [--project <p>] [--status failed]`, `cnp operation show <id>` |
 | Who did what | `cnp audit list [--project <p>] [--limit <n>]` |
-| The services a project can use; the templates of a service | `cnp catalogue list`, `cnp template list` |
+| The services a project can use; one with its usage and cost; the templates of a service | `cnp catalogue list`, `cnp catalogue show <entry>`, `cnp template list` |
+| What CNP's platform agent wrote in the team's morning digest (07:00, Europe/Paris) | `cnp team digest` |
 | The packages and their prices | `cnp packages` |
+| Whether the team's AI keys may reach non-EU models; what the team spent on AI | `cnp team ai [<team>]`, `cnp ai usage` |
 
 Read before you write: check the target exists and what state it is in before you change it.
 
@@ -78,6 +81,7 @@ A manager acts on every project of the team without a level in it. The full tabl
 - **Say what you will run before a write**, and get the user's explicit yes before anything that deletes, touches `prod`, changes members, levels or owners, changes a package (it changes what the team is charged), or revokes a token.
 - **Never pass `--yes`** to a command that asks for confirmation unless the user said so for that command.
 - **Never handle a secret value.** Do not ask for one in the conversation, never put one in a command argument or a file. The user sets it with `cnp secret set`, which reads a hidden prompt (see `cnp-deploy`).
+- **AI tokens** (`cnp ai token create`, `cnp agent token create --ai`) show a content notice first: platform admins can read what is sent through the AI gateway. The user accepts it; never pass `--yes` for them (see `cnp-ai`).
 - **Tokens.** `cnp token create <name> --scope read|write [--expires-in-days <1-90>]` prints its token once, on stdout. Create one only when asked, never print it back, never write it to a file in a repository. `CNP_TOKEN` set in the environment replaces the stored login. A token never carries platform admin, and cannot create another token. `cnp token list` and `cnp token revoke <id>` manage them.
 - **`cnp admin …`** commands are for platform admins only (`cnp whoami` says it). Do not try them otherwise.
 - **Never invent a flag.** Check `cnp <command> --help`; the installed version is the truth. [references/commands.md](references/commands.md) has every command and option.
@@ -86,9 +90,11 @@ A manager acts on every project of the team without a level in it. The full tabl
 
 | The user wants to… | Skill |
 |---|---|
-| create or organise a project, add a service, manage members, change packages, delete or restore | `cnp-projects` |
+| create or organise a project, choose its cloud, add a service, manage members, change packages, delete or restore | `cnp-projects` |
 | release, deploy, promote, roll back, set secrets, expose a service | `cnp-deploy` |
 | declare a database, write migrations, reset, back up or restore | `cnp-databases` |
+| add sign-in to an application, manage its users | `cnp-sign-in` |
+| use the AI gateway from a coding agent, create service agents, read AI spend | `cnp-ai` |
 | understand why something failed, is blocked or is down; read logs and audit | `cnp-troubleshoot` |
 
 If that skill is not installed, the user documentation covers the same: `cnp docs` opens it, or <https://docs.cnp.1pacte.tech/>.

@@ -24,6 +24,7 @@ SOURCES = {
         "cnp-projects/references/configuration.md",
         "cnp-deploy/references/configuration.md",
         "cnp-databases/references/configuration.md",
+        "cnp-sign-in/references/configuration.md",
     ],
 }
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n+", re.DOTALL)

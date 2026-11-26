@@ -40,6 +40,8 @@ It follows the build job by job, then the version and its changelog, then the de
 - `v<version> is in staging; promote it with cnp release deploy <project> v<version>`: waiting for the promotion to `prod`;
 - `no release started within 10 minutes`: nothing reached `main`, or the pipeline failed (see `cnp-troubleshoot`).
 
+A deployment can also fail because a replica does not fit the team's packages on the project's cloud (more `replicas`, or `ha: true` in `prod`), or because the OVH cluster is down (`cluster ovh is not up`): see `cnp-troubleshoot`.
+
 Then: `cnp release list <project>`, `cnp release show <project> <version>` (services, images, changelog), `cnp environment show <project> [prod|staging]` (the release declared and reached, the state, the deployments).
 
 ## Deploy, promote, roll back
@@ -76,7 +78,7 @@ Declare the name on the services that read it, as an environment variable:
 ```yaml
 services:
   api:
-    secrets: [STRIPE_KEY]   # uppercase letters, digits, underscores; at most 64; not PORT, not CNP_*
+    secrets: [STRIPE_KEY]   # uppercase letters, digits, underscores; at most 64; not PORT, PGSSLROOTCERT, NODE_EXTRA_CA_CERTS or CNP_*
 ```
 
 **You never handle the value.** Do not ask for it in the conversation, never put it in an argument, a file or a commit. Ask the user to run, in their own terminal:
@@ -108,7 +110,7 @@ prod:     https://<service>-<project>-<team>.apps.cnp.1pacte.tech
 staging:  https://<service>-<project>-<team>-staging.apps.cnp.1pacte.tech
 ```
 
-`cnp release watch` prints them at its end and `cnp environment show <project>` lists them. The first label (`<service>-<project>-<team>[-staging]`) is at most 58 characters, else the release is refused: shorten a name. `health: /health` is the readiness probe; `preview: /docs` the page the portal shows. A `web` service is public: put no secret in its responses.
+`cnp release watch` prints them at its end and `cnp environment show <project>` lists them. The same names hold on both clouds (`private` and `ovh`). The first label (`<service>-<project>-<team>[-staging]`) is at most 58 characters, else the release is refused: shorten a name. `health: /health` is the readiness probe; `preview: /docs` the page the portal shows. A `web` service is public: put no secret in its responses.
 
 ## The pipeline
 
@@ -125,6 +127,8 @@ pipeline:
     security-scan:
       on: [merge_request, main]
 ```
+
+`security-scan` runs Bandit on the Python code and Trivy on the locked dependencies, secrets and, on `main`, each image built; a finding only warns (the job turns orange, the pipeline goes on). Read the findings of the latest scan of `main` with `cnp project security <project>`.
 
 At most 20 jobs. An invalid file fails the job `cnp-config`, one line per error: `cnp-config.yaml: <path>: <message>`. Every field: [references/configuration.md](references/configuration.md). Check locally with the command in the repository's `README.md` or `AGENTS.md`.
 

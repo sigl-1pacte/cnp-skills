@@ -14,6 +14,7 @@ The file `cnp-config.yaml` at the root of a project's repository declares its se
 | `databases.<name>.resources.cpu` | string | no | The CPU requested, in millicores: a number and `m`, such as `100m`. |
 | `databases.<name>.resources.memory` | string | no | The memory requested, which is also its limit: a number and `Mi` or `Gi`, such as `256Mi`. |
 | `databases.<name>.backups` | boolean | no | Whether the database is backed up. |
+| `databases.<name>.ha` | boolean | no | Whether the database is highly available in `prod`: two instances in two zones with a synchronous replica. Ignored in other environments. It doubles the CPU, memory and storage counted in the team's quota. |
 | `auth` | mapping | no | Sign-in for the project's own users: whether people may register, and the OIDC clients its web services use. Absent, the project has no sign-in. |
 | `auth.registration` | boolean | no | Whether a person may create an account of their own on the sign-in page. |
 | `auth.clients` | mapping | yes | The OIDC clients of the project, by name, one to five. A service reads a client through a variable. Keys: lowercase letters, digits and dashes, starting with a letter, at most 40 characters. |
@@ -32,10 +33,11 @@ The file `cnp-config.yaml` at the root of a project's repository declares its se
 | `services.<name>.health` | string | no | The path probed with HTTP GET for readiness, starting with `/`. Optional for web and private, refused for worker. Without it, readiness is a TCP connection to the port. |
 | `services.<name>.preview` | string | no | The page of the service shown as its preview in the portal: a path starting with `/`, at most 200 characters, which may carry a query string; no host, no `..` segment, no whitespace. Optional for web, refused for private and worker. Without it, the preview is the service's root, `/`. |
 | `services.<name>.replicas` | integer | no | The number of replicas, between 1 and 3. |
+| `services.<name>.ha` | boolean | no | Whether the service is highly available in `prod`: at least two replicas, spread across zones as a requirement, and a disruption budget that keeps all but one. Ignored in other environments. Every replica counts in the team's quota. |
 | `services.<name>.resources` | mapping | no | The CPU and memory the service requests, counted in the team's quota. |
 | `services.<name>.resources.cpu` | string | no | The CPU requested, in millicores: a number and `m`, such as `100m`. |
 | `services.<name>.resources.memory` | string | no | The memory requested, which is also its limit: a number and `Mi` or `Gi`, such as `256Mi`. |
-| `services.<name>.variables` | mapping | no | The variables of the service's environment, by name. Names: uppercase letters, digits and underscores, starting with a letter, at most 64 characters; not PORT, not starting with CNP_. A value is plain text, in the repository: never a secret; or a property of a database of the project, as `{database: <name>, property: url}`. |
+| `services.<name>.variables` | mapping | no | The variables of the service's environment, by name. Names: uppercase letters, digits and underscores, starting with a letter, at most 64 characters; not PORT, PGSSLROOTCERT or NODE_EXTRA_CA_CERTS, not starting with CNP_. A value is plain text, in the repository: never a secret; or a property of a database of the project, as `{database: <name>, property: url}`. |
 | `services.<name>.variables.<NAME>` | string or mapping | yes | One variable, named by its key; its value is plain text put into the environment, or a property of a database or of an auth client. |
 | `services.<name>.variables.<NAME>.database` | string | yes | The name of the database, a key of `databases`. |
 | `services.<name>.variables.<NAME>.property` | string | yes | The property of the database put into the variable: url, host, port, name, user or password. |
@@ -56,6 +58,7 @@ The file `cnp-config.yaml` at the root of a project's repository declares its se
 | `pipeline.catalogue` | mapping | no | The jobs of the platform catalogue the project uses, by name. |
 | `pipeline.catalogue.<entry>` | mapping | yes | One CI entry of the catalogue, named by its key. |
 | `pipeline.catalogue.<entry>.on` | list of merge_request, dev, main | yes | The events that start the catalogue job, at least one: merge_request, dev or main. |
+| `observability` | boolean | no | Whether the project asks for observability: its logs, metrics and health, and its place in the team view, in the environments that reached this release. |
 
 ## Example
 

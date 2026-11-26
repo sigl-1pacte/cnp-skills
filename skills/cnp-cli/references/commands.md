@@ -134,6 +134,7 @@ $ cnp team [OPTIONS] COMMAND [ARGS]...
 
 * `list`: List your teams.
 * `use`: Make a team the current one: the commands...
+* `ai`: Show whether the team's AI keys may reach...
 * `show`: Show a team, with its packages, what it...
 * `overview`: Show observed team quotas, reservations,...
 * `package`: Change the compute, storage or AI package...
@@ -171,6 +172,27 @@ $ cnp team use [OPTIONS] {team}
 
 **Options**:
 
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+### `cnp team ai`
+
+Show whether the team's AI keys may reach non-EU models; --allow-non-eu or --eu-only changes it (managers).
+
+**Usage**:
+
+```console
+$ cnp team ai [OPTIONS] [team]
+```
+
+**Arguments**:
+
+* `team`: Team name (default: the current team).
+
+**Options**:
+
+* `--allow-non-eu`: Let the team's AI keys reach non-EU models.
+* `--eu-only`: Restrict the team's AI keys to EU models.
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
 * `--help`: Show this message and exit.
 
@@ -214,7 +236,7 @@ $ cnp team overview [OPTIONS] [team]
 
 ### `cnp team package`
 
-Change the compute, storage or AI package of the team (managers only): an upgrade applies now, a downgrade on the 1st of next month.
+Change the compute, storage or AI package of the team on a cloud (managers only): an upgrade applies now, a downgrade on the 1st of next month. `--remove --cloud <key>` removes the team's packages on that cloud.
 
 **Usage**:
 
@@ -232,6 +254,8 @@ $ cnp team package [OPTIONS] [team]
 * `--storage <str>`: Storage package, e.g. L.
 * `--ai <str>`: AI package, e.g. S.
 * `--cancel <compute|storage|ai>`: Cancel the scheduled downgrade of this kind.
+* `--cloud <str>`: Cloud of the package (default: private). With --remove, the cloud to remove.
+* `--remove`: Remove the team's packages on --cloud, and its tenant there.
 * `--no-wait`: Return once the action is accepted.
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
 * `--help`: Show this message and exit.
@@ -481,6 +505,7 @@ $ cnp project create [OPTIONS] {project}
 * `--with-database`: Use the template's variant with a database.
 * `--database <str>`: Name of the first service's database (default: the service's name).
 * `--with-sign-in`: Declare a sign-in client for the first service, a web service, and its variables.
+* `--cloud <str>`: Cloud of the project, never changed afterwards (default: private).
 * `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
 * `--no-wait`: Return once the action is accepted.
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
@@ -914,7 +939,7 @@ $ cnp secret set [OPTIONS] {project} {name}
 
 ## `cnp database`
 
-The databases of a project: list, show, delete, reset and restore.
+The databases of a project: list, show, delete, reset and restore; read their tables, read-only.
 
 **Usage**:
 
@@ -933,6 +958,9 @@ $ cnp database [OPTIONS] COMMAND [ARGS]...
 * `delete`: Delete a database of an environment, with...
 * `reset`: Create a database again, empty, then run...
 * `restore`: Restore the database of `prod` in place to...
+* `tables`: List a database's tables, with their...
+* `describe`: Show a table's columns, keys and indexes.
+* `rows`: Read a page of a table's rows, or export...
 * `migration`: The migrations of a database, in the...
 
 ### `cnp database list`
@@ -1048,6 +1076,78 @@ $ cnp database restore [OPTIONS] {project} {database}
 * `--no-wait`: Return once the action is accepted.
 * `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+### `cnp database tables`
+
+List a database's tables, with their estimated rows and size.
+
+**Usage**:
+
+```console
+$ cnp database tables [OPTIONS] {project} {database}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `database`: Name of the database.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment (default: staging).  [default: staging]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+### `cnp database describe`
+
+Show a table's columns, keys and indexes.
+
+**Usage**:
+
+```console
+$ cnp database describe [OPTIONS] {project} {database} {table}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `database`: Name of the database.  [required]
+* `table`: Table: <schema>.<table>, or <table> for the schema public.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment (default: staging).  [default: staging]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+### `cnp database rows`
+
+Read a page of a table's rows, or export them as CSV. Read-only.
+
+**Usage**:
+
+```console
+$ cnp database rows [OPTIONS] {project} {database} {table}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `database`: Name of the database.  [required]
+* `table`: Table: <schema>.<table>, or <table> for the schema public.  [required]
+
+**Options**:
+
+* `--where <str>`: A filter, repeated: column=value, column!=value, column<value, column>value, column~text, column=null, column!=null.
+* `--order <str>`: <column> or <column>:desc.
+* `--limit <int range>`: Rows of the page.  [default: 100; 1<=x<=1000]
+* `--after <str>`: The cursor of the next page, as printed after a page.
+* `--env <prod|staging>`: Environment (default: staging).  [default: staging]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `--format <text|json|csv>`: text, json, or csv (up to 10 000 rows, uncut).  [default: text]
 * `--help`: Show this message and exit.
 
 ### `cnp database migration`
@@ -1607,6 +1707,7 @@ $ cnp service [OPTIONS] COMMAND [ARGS]...
 **Commands**:
 
 * `add`: Add a service to a project from a...
+* `show`: Show a service as the release an...
 
 ### `cnp service add`
 
@@ -1633,6 +1734,28 @@ $ cnp service add [OPTIONS] {project} {service}
 * `--merge`: Merge the merge request once its pipeline passes.
 * `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
 * `--no-wait`: Return once the action is accepted.
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
+
+### `cnp service show`
+
+Show a service as the release an environment reached declares it: its type, its replicas there and its high availability.
+
+**Usage**:
+
+```console
+$ cnp service show [OPTIONS] {project} {service}
+```
+
+**Arguments**:
+
+* `project`: Project name.  [required]
+* `service`: Name of the service.  [required]
+
+**Options**:
+
+* `--env <prod|staging>`: Environment.  [default: prod]
+* `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
 * `--help`: Show this message and exit.
 
@@ -1857,7 +1980,9 @@ $ cnp agent token [OPTIONS] COMMAND [ARGS]...
 
 #### `cnp agent token create`
 
-Create a token of an agent. It is printed once, on stdout.
+Create a token of an agent. It is printed once, on stdout. With --ai, the AI key is printed too.
+
+Each AI key carries the agent's full monthly budget; the team's envelope caps the total.
 
 **Usage**:
 
@@ -1875,6 +2000,7 @@ $ cnp agent token create [OPTIONS] {name}
 * `--scope <read|write>`: read, or write (read and write).  [default: read]
 * `--ai`: Also lets the token call the AI gateway.
 * `--expires-in-days <int range>`: [default: 90; 1<=x<=90]
+* `--yes`: With --ai, accept the content notice without asking.
 * `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
 * `--help`: Show this message and exit.
@@ -2029,8 +2155,9 @@ $ cnp ai token [OPTIONS] COMMAND [ARGS]...
 
 #### `cnp ai token create`
 
-Create an AI token for a team whose AI package is not `none`. Printed once, on stdout: set it as
-ANTHROPIC_AUTH_TOKEN (Claude Code) or your agent's API key, with the base URL https://ai.<instance domain>.
+Create an AI token for a team whose AI package is not `none`. Printed once, on stdout. It is the API
+key of OpenAI-compatible tools such as OpenCode (provider base URL https://ai.<instance domain>/v1), and
+ANTHROPIC_AUTH_TOKEN of Claude Code (ANTHROPIC_BASE_URL https://ai.<instance domain>).
 
 **Usage**:
 
@@ -2043,6 +2170,7 @@ $ cnp ai token create [OPTIONS]
 * `--name <str>`: The token's name.  [default: ai]
 * `--expires-in-days <int range>`: Lifetime in days (at most 90).  [default: 90; 1<=x<=90]
 * `--team <str>`: Team to act on (default: CNP_TEAM, then the team set by cnp team use).
+* `--yes`: Accept the content notice without asking.
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
 * `--help`: Show this message and exit.
 
@@ -2062,9 +2190,25 @@ $ cnp admin [OPTIONS] COMMAND [ARGS]...
 
 **Commands**:
 
+* `consumption`: What each team consumes and is charged...
 * `team`: Every team of the platform.
 * `operation`: The operations of the whole platform.
 * `audit`: The audit trail of the whole platform.
+
+### `cnp admin consumption`
+
+What each team consumes and is charged over the same window, then what the platform consumes of its nodes.
+
+**Usage**:
+
+```console
+$ cnp admin consumption [OPTIONS]
+```
+
+**Options**:
+
+* `-o, --output <table|json>`: table (default) or json.  [default: table]
+* `--help`: Show this message and exit.
 
 ### `cnp admin team`
 
@@ -2087,13 +2231,13 @@ $ cnp admin team [OPTIONS] COMMAND [ARGS]...
 * `create`: Create a team, then follow its operation.
 * `delete`: Delete a team (restorable for a while),...
 * `restore`: Restore a deleted team, then follow its...
-* `package`: Change the packages of any team, applied...
+* `package`: Change the packages of any team on a...
 * `member`: The members of any team.
 
 #### `cnp admin team list`
 
-List every team with its packages, their monthly price and its charge of the month, then what the whole
-platform charges this month and how.
+List every team with its packages, their monthly price, its sign-in and observability charges and its charge
+of the month, then what the whole platform charges this month and how.
 
 **Usage**:
 
@@ -2192,7 +2336,7 @@ $ cnp admin team restore [OPTIONS] {team}
 
 #### `cnp admin team package`
 
-Change the packages of any team, applied at once in both directions; a downgrade is refused if the team reserves more.
+Change the packages of any team on a cloud, applied at once in both directions; a downgrade is refused if the team reserves more. `--remove --cloud <key>` removes the team's packages on that cloud.
 
 **Usage**:
 
@@ -2209,6 +2353,8 @@ $ cnp admin team package [OPTIONS] {team}
 * `--compute <str>`: Compute package, e.g. M.
 * `--storage <str>`: Storage package, e.g. L.
 * `--ai <str>`: AI package, e.g. S.
+* `--cloud <str>`: Cloud of the package (default: private). With --remove, the cloud to remove.
+* `--remove`: Remove the team's packages on --cloud, and its tenant there.
 * `--no-wait`: Return once the action is accepted.
 * `-o, --output <table|json>`: table (default) or json.  [default: table]
 * `--help`: Show this message and exit.

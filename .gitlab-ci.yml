@@ -1,7 +1,7 @@
 # CI of cnp_skills: every skill is checked against the Agent Skills specification and the repository's rules.
 # Same uv image as the cnp repository, through the school's mirror (the shared runners refuse the GitHub registry).
 
-stages: [test]
+stages: [test, mirror]
 
 default:
   image: reg.undercloud.cri.epita.fr/docker/astral/uv:0.9.30-python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
@@ -20,3 +20,24 @@ validate:
     - uv sync --locked
     - uv run scripts/validate.py
     - uv run pytest
+
+# Public mirror: every push to main is pushed to GitHub, where anyone installs the skills without an EPITA account
+# (npx skills add sigl-1pacte/cnp-skills). GITHUB_MIRROR_KEY is a protected, masked File variable holding the
+# private half of a deploy key with write access on github.com/sigl-1pacte/cnp-skills. GitHub is never pushed to
+# by hand: main there is always main here.
+mirror:
+  stage: mirror
+  needs: [validate]
+  image: reg.undercloud.cri.epita.fr/docker/alpine/git:v2.47.2@sha256:062a01ad7a0eb17cff382bc5e26086b4d710e56dfdfdf001109a49b6d9bd378c
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $GITHUB_MIRROR_KEY
+  variables:
+    GIT_DEPTH: 0
+  cache: []
+  script:
+    - chmod 600 "$GITHUB_MIRROR_KEY"
+    # GitHub's published host key (docs.github.com, "GitHub's SSH key fingerprints"), pinned rather than scanned.
+    - mkdir -p ~/.ssh && echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/known_hosts
+    - export GIT_SSH_COMMAND="ssh -i $GITHUB_MIRROR_KEY -o IdentitiesOnly=yes"
+    - git push --force git@github.com:sigl-1pacte/cnp-skills.git "$CI_COMMIT_SHA:refs/heads/main"
+    - git push --force --tags git@github.com:sigl-1pacte/cnp-skills.git

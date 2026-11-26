@@ -53,6 +53,7 @@ To give a skill a reference, add it to `SOURCES` in the script.
 - Never commit to `main`. Branch `<type>/<short-description>` from `main` (`feat/cnp-cli-skill`, `fix/cnp-cli-release-flags`) and merge through a merge request whose pipeline passes.
 - Commits: `type(scope): description`, in English; the scope is the skill's name, or `repo` for the rest (`feat(cnp-cli): add the release workflow`).
 - The merge request names its Linear issues: `Closes CNP-<n>` or `Part of CNP-<n>`.
+- GitHub ([`sigl-1pacte/cnp-skills`](https://github.com/sigl-1pacte/cnp-skills)) is a public, read-only mirror: the job `mirror` force-pushes `main` there after `validate` passes. Never push to it or merge there; whatever reaches `main` here is public within minutes, so nothing private goes into this repository.
 
 ## Python
 

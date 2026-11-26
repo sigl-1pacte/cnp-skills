@@ -1,6 +1,6 @@
 ---
 name: cnp-troubleshoot
-description: Diagnose what is wrong with a project or team on CNP, 1pacte's platform, with the cnp CLI, changing nothing until the cause is known. Failed or stuck operations, a release that never came, a failed pipeline or cnp-config.yaml, an environment blocked, degraded, down or unknown, a missing secret, a failed migration, refused commands (Forbidden, 409, 422), the OVH or Azure cluster down or rebuilding, a vulnerability from the security scan, a replica that does not fit the packages, missing logs (observability not requested), the configuration in force, logs and metrics in Grafana, and who changed what in the audit. Use when the user says something on CNP failed, is broken, blocked, down, slow or refused, or asks who did something.
+description: Diagnose what is wrong with a project or team on CNP, 1pacte's platform, with the cnp CLI, changing nothing until the cause is known. Failed or stuck operations, a release that never came, a failed pipeline or cnp-config.yaml, an environment blocked, failed, degraded, down or unknown, a missing secret, a failed migration, refused commands (Forbidden, 409, 422), the OVH or Azure cluster down or rebuilding, a vulnerability from the security scan, a replica that does not fit the packages, missing logs (observability not requested), the configuration in force, logs and metrics in Grafana, and who changed what in the audit. Use when the user says something on CNP failed, is broken, blocked, down, slow or refused, or asks who did something.
 ---
 
 # Troubleshoot on CNP
